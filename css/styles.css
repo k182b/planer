@@ -1009,6 +1009,25 @@ a { color: inherit; }
   box-shadow: none;
 }
 
+/* przypominajka o kopii zapasowej */
+.backup-reminder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  max-width: 640px;
+  margin: 0 auto 14px;
+  padding: 10px 12px 10px 18px;
+  border-radius: 22px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-sm);
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+.backup-reminder-text { flex: 1 1 180px; }
+.backup-reminder-actions { display: flex; gap: 4px; margin-left: auto; }
+
 /* ---------- widok tygodnia ---------- */
 
 .week-grid { display: grid; gap: 12px; max-width: 640px; margin: 0 auto; }
@@ -1220,6 +1239,9 @@ a { color: inherit; }
   color: var(--text-muted);
   font-weight: 500;
 }
+.choice-group-4 { grid-template-columns: repeat(4, 1fr); border-radius: 18px; }
+.choice-group-4 .choice { border-radius: 14px; font-size: 0.875rem; padding: 0 4px; }
+@media (max-width: 479px) { .choice-group-4 { grid-template-columns: repeat(2, 1fr); } }
 .choice[aria-checked="true"] { background: var(--glass-strong); color: var(--text); box-shadow: var(--shadow-sm); }
 
 .stepper-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }

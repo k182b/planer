@@ -15,7 +15,10 @@ export const DEFAULT_SETTINGS = {
   hintEnabled: true,
   hintLimit: 6,
   theme: 'system', // 'light' | 'dark' | 'system'
+  backupReminderDays: 14, // 0 = wyłączone
 };
+
+export const BACKUP_REMINDER_OPTIONS = [7, 14, 30, 0];
 
 // ---------- powiadamianie widoków o zmianach ----------
 
@@ -64,6 +67,8 @@ export async function init() {
   store.requestPersistence();
   const seeded = await store.get('meta', 'seeded');
   if (!seeded) await seed();
+  // Data pierwszego użycia — od niej liczymy pierwszą przypominajkę o kopii.
+  if (!(await store.get('meta', 'firstUseAt'))) await store.put('meta', { key: 'firstUseAt', value: Date.now() });
 }
 
 async function seed() {
@@ -541,6 +546,7 @@ export function parseBackup(json) {
     hintEnabled: s.hintEnabled !== false,
     hintLimit: Math.min(30, Math.max(1, Math.round(num(s.hintLimit) ?? DEFAULT_SETTINGS.hintLimit))),
     theme: ['light', 'dark', 'system'].includes(s.theme) ? s.theme : 'system',
+    backupReminderDays: BACKUP_REMINDER_OPTIONS.includes(s.backupReminderDays) ? s.backupReminderDays : DEFAULT_SETTINGS.backupReminderDays,
   };
 
   return { baskets, items, plan, settings, exportedAt: typeof raw.exportedAt === 'string' ? raw.exportedAt : null };
@@ -548,15 +554,49 @@ export function parseBackup(json) {
 
 /** Zastępuje wszystkie dane danymi z kopii (po parseBackup). */
 export async function importAll(backup) {
-  const lastExport = await store.get('meta', 'lastExportAt');
+  const keep = (await Promise.all(['lastExportAt', 'firstUseAt'].map((k) => store.get('meta', k)))).filter(Boolean);
   await store.clearAll();
   await store.batch([
-    ...(lastExport ? [{ store: 'meta', put: lastExport }] : []),
+    ...keep.map((rec) => ({ store: 'meta', put: rec })),
     ...backup.baskets.map((b) => ({ store: 'baskets', put: b })),
     ...backup.items.map((it) => ({ store: 'items', put: it })),
     ...backup.plan.map((e) => ({ store: 'plan', put: e })),
     { store: 'meta', put: { key: 'seeded', value: true } },
     { store: 'meta', put: { key: 'settings', value: backup.settings } },
   ]);
+  emit();
+}
+
+// ---------- przypominajka o kopii zapasowej ----------
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Czy w aplikacji jest coś Twojego (własne pozycje albo plan) — przy samych przykładach nie przypominamy. */
+async function hasOwnData() {
+  const [items, plan] = await Promise.all([store.getAll('items'), store.getAll('plan')]);
+  return plan.length > 0 || items.some((it) => !it.example && !it.deletedAt);
+}
+
+/**
+ * Zwraca { daysSince } gdy warto delikatnie przypomnieć o kopii, albo null.
+ * daysSince = null, gdy kopii nie było nigdy.
+ */
+export async function backupReminderState() {
+  const settings = await getSettings();
+  if (!settings.backupReminderDays) return null;
+  const [last, first, snooze] = await Promise.all(
+    ['lastExportAt', 'firstUseAt', 'backupSnoozeUntil'].map(async (k) => (await store.get('meta', k))?.value ?? null),
+  );
+  const now = Date.now();
+  if (snooze && now < snooze) return null;
+  const since = last ?? first ?? now;
+  if (now - since < settings.backupReminderDays * DAY_MS) return null;
+  if (!(await hasOwnData())) return null;
+  return { daysSince: last ? Math.floor((now - last) / DAY_MS) : null };
+}
+
+/** „Później” — chowa przypominajkę na kilka dni. */
+export async function snoozeBackupReminder(days = 3) {
+  await store.put('meta', { key: 'backupSnoozeUntil', value: Date.now() + days * DAY_MS });
   emit();
 }

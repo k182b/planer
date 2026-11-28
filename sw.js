@@ -4,7 +4,7 @@
 // Dzięki temu telefon pobierze nową wersję i pokaże „Dostępna nowa wersja: odśwież”.
 // Dodając nowy plik, dopisz go też do listy ASSETS.
 
-const VERSION = '4';
+const VERSION = '5';
 const CACHE = `planer-v${VERSION}`;
 
 const ASSETS = [
@@ -13,6 +13,7 @@ const ASSETS = [
   'manifest.webmanifest',
   'css/styles.css',
   'js/app.js',
+  'js/backup.js',
   'js/data.js',
   'js/dates.js',
   'js/dnd.js',

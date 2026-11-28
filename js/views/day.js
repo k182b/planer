@@ -5,14 +5,19 @@ import { h } from '../ui.js';
 import { ui } from '../state.js';
 import { weekDays, todayKey, formatLong, fromKey, DAY_SHORT } from '../dates.js';
 import { buildDrawer } from './drawer.js';
-import { weekNav, sectionList, mountPlanPage, unmountPlanPage, goToDate, isBusyDay, paceHint } from './plan-common.js';
+import { weekNav, sectionList, mountPlanPage, unmountPlanPage, goToDate, isBusyDay, paceHint, backupReminder } from './plan-common.js';
 
 export async function render(root) {
   const date = ui.selectedDate;
   const days = weekDays(date);
   const today = todayKey();
 
-  const [weekPlan, drawer, settings] = await Promise.all([data.getPlanForDates(days), buildDrawer(), data.getSettings()]);
+  const [weekPlan, drawer, settings, reminder] = await Promise.all([
+    data.getPlanForDates(days),
+    buildDrawer(),
+    data.getSettings(),
+    data.backupReminderState(),
+  ]);
   const plan = weekPlan[date];
 
   const strip = h('div', { class: 'week-strip' },
@@ -52,7 +57,12 @@ export async function render(root) {
       h('h1', { class: 'page-title' }, formatLong(date)),
       weekNav(date, { todayActive: date === today }),
     ],
-    main: [strip, isBusyDay(plan, settings) ? paceHint() : null, sections],
+    main: [
+      strip,
+      reminder ? backupReminder(reminder) : null,
+      isBusyDay(plan, settings) ? paceHint() : null,
+      sections,
+    ],
     drawer,
   });
 }

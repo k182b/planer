@@ -28,6 +28,7 @@ js/store.js           niskopoziomowa obsługa IndexedDB
 js/data.js            operacje na koszykach, pozycjach, planie, ustawieniach
 js/seed.js            domyślne koszyki i przykładowe pozycje
 js/dates.js           daty w lokalnej strefie (YYYY-MM-DD), polskie nazwy
+js/backup.js          zapis kopii do pliku (ustawienia i przypominajka)
 js/theme.js           motyw (jasny/ciemny/system), zapis także w localStorage
 js/ui.js              pomocniki DOM: h(), arkusze (sheet), potwierdzenia, toasty
 js/state.js           stan interfejsu (wybrany dzień, szuflada) — wspólny dla widoków
@@ -47,7 +48,8 @@ serve.py              lokalny serwer do testów (bez cache)
 - `baskets`: `{ id, name, emoji, color, description, defaultRepeatable, order, example?, deletedAt|null }`
 - `items`: `{ id, basketId, title, note, repeatable, createdAt, completedAt|null, example?, deletedAt|null }`
 - `plan`: `{ id, itemId, date 'YYYY-MM-DD', section 'activity'|'self'|'sleep', done, doneAt, order }`
-- `meta`: pary klucz–wartość (`seeded`, `settings`, `lastExportAt`).
+- `meta`: pary klucz–wartość (`seeded`, `settings`, `lastExportAt`, `firstUseAt`, `backupSnoozeUntil`).
+- Przypominajka o kopii: karta w widoku dnia, gdy od ostatniej kopii (albo pierwszego użycia) minęło `settings.backupReminderDays` dni (7/14/30, 0 = wyłączone) i są własne dane; „Później” chowa ją na 3 dni.
 - Kopia zapasowa: JSON `{ app: 'planer-koszyki', format: 1, exportedAt, baskets, items, plan, settings }`; import zawsze przez `parseBackup()` (sprawdza i czyści dane).
 
 Usuwanie koszyków i pozycji jest **miękkie** (`deletedAt`), żeby historia minionych dni dalej się wyświetlała i żeby działało „Cofnij”.

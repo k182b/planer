@@ -3,7 +3,8 @@
 import * as data from '../data.js';
 import { h, toggle, confirmSheet, toast, plural } from '../ui.js';
 import { applyTheme } from '../theme.js';
-import { todayKey, toKey, formatDate } from '../dates.js';
+import { toKey, formatDate } from '../dates.js';
+import { exportToFile } from '../backup.js';
 
 const THEMES = [
   { id: 'light', label: 'Jasny' },
@@ -23,7 +24,7 @@ export async function render(root) {
     h('div', { class: 'settings-list' },
       themeCard(settings),
       paceCard(settings),
-      backupCard(lastExportAt),
+      backupCard(lastExportAt, settings),
       examplesCard(exampleCount),
       h('p', { class: 'settings-footnote' },
         'Wszystko zostaje na tym urządzeniu. Bez kont, bez internetu, bez śledzenia.'),
@@ -80,7 +81,7 @@ function paceCard(settings) {
 
 // ---------- kopia zapasowa ----------
 
-function backupCard(lastExportAt) {
+function backupCard(lastExportAt, settings) {
   const fileInput = h('input', {
     type: 'file',
     accept: 'application/json,.json',
@@ -103,32 +104,22 @@ function backupCard(lastExportAt) {
     ),
     h('p', { class: 'settings-meta' },
       lastExportAt ? `Ostatnia kopia: ${formatDate(toKey(new Date(lastExportAt)))}` : 'Nie było jeszcze kopii.'),
+    h('div', { class: 'field' },
+      h('span', { class: 'field-label' }, 'Przypomnienie w widoku dnia'),
+      h('div', { class: 'choice-group choice-group-4', role: 'radiogroup', 'aria-label': 'Przypomnienie o kopii' },
+        REMINDER_LABELS.map(([days, label]) => h('button', {
+          type: 'button',
+          role: 'radio',
+          class: 'choice',
+          'aria-checked': String(settings.backupReminderDays === days),
+          onclick: () => data.updateSettings({ backupReminderDays: days }),
+        }, label)),
+      ),
+    ),
   );
 }
 
-async function exportToFile() {
-  const backup = await data.exportAll();
-  const name = `planer-koszyki-${todayKey()}.json`;
-  const file = new File([JSON.stringify(backup, null, 2)], name, { type: 'application/json' });
-
-  // Na telefonie: arkusz „Udostępnij” (np. „Zachowaj w Plikach”). Na komputerze: zwykłe pobranie.
-  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], title: 'Kopia Planera z koszykami' });
-      toast('Kopia gotowa');
-      return;
-    } catch (err) {
-      if (err?.name === 'AbortError') return; // użytkownik zamknął arkusz
-    }
-  }
-  const url = URL.createObjectURL(file);
-  const a = h('a', { href: url, download: name });
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
-  toast(`Zapisano plik ${name}`);
-}
+const REMINDER_LABELS = [[7, 'Co tydzień'], [14, 'Co 2 tyg.'], [30, 'Co miesiąc'], [0, 'Wyłączone']];
 
 async function importFromFile(file) {
   let backup;

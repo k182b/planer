@@ -8,10 +8,11 @@ Działa w przeglądarce (iPhone, Mac), także bez internetu, i nie wysyła żadn
 - Wszystko zapisuje się **tylko na Twoim urządzeniu** (w pamięci przeglądarki, tzw. IndexedDB).
 - Nie ma kont ani logowania. Nikt poza Tobą nie widzi tych danych — także wtedy, gdy kod aplikacji jest publiczny.
 - Dane z iPhone'a nie przenoszą się same na Maca (i odwrotnie).
-- Dane **nie znikną**, jeśli zapomnisz o kopii. Kopia przyda się, gdy usuniesz ikonę aplikacji z ekranu, wyczyścisz dane Safari albo zmienisz telefon.
+- Dane **nie znikną**, jeśli zapomnisz o kopii. Kopia przyda się, gdy usuniesz ikonę aplikacji z ekranu (iOS kasuje wtedy jej dane) albo zmienisz telefon.
+- Zainstalowana aplikacja ma osobną pamięć niż Safari, więc czyszczenie danych Safari najpewniej jej nie dotyka — ale na wszelki wypadek przed takim czyszczeniem zrób kopię.
 - **Kopia zapasowa:** Ustawienia (⚙︎) → „Eksportuj do pliku”. Na iPhonie wybierz „Zachowaj w Plikach” (np. iCloud Drive). Na Macu plik trafi do Pobranych.
 - **Przywracanie:** Ustawienia → „Wczytaj z pliku” → wybierz plik `planer-koszyki-RRRR-MM-DD.json`.
-- Warto robić kopię np. raz na tydzień lub dwa.
+- Warto robić kopię np. raz na tydzień lub dwa. Planer sam delikatnie przypomni o tym w widoku dnia (częstotliwość zmienisz albo wyłączysz w Ustawieniach).
 
 ## Jak uruchomić na Macu (do testów)
 

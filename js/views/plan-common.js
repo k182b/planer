@@ -2,7 +2,8 @@
 // układ strony z szufladą koszyków (na dole na telefonie, z boku na szerokim ekranie).
 
 import * as data from '../data.js';
-import { h, icon } from '../ui.js';
+import { h, icon, plural } from '../ui.js';
+import { exportToFile } from '../backup.js';
 import { ui } from '../state.js';
 import { weekDays, addDays, todayKey, formatRange } from '../dates.js';
 import * as dnd from '../dnd.js';
@@ -45,6 +46,21 @@ export function paceHint({ compact = false } = {}) {
     : h('p', { class: 'pace-hint', role: 'note' },
       h('span', { class: 'pace-icon', 'aria-hidden': 'true' }, '🌱'),
       h('span', {}, 'Sporo tego na jeden dzień. Pamiętaj o swoim tempie 🙂'));
+}
+
+/** Łagodna przypominajka o kopii zapasowej (state z data.backupReminderState()). */
+export function backupReminder(state) {
+  const text = state.daysSince === null
+    ? 'Warto zrobić pierwszą kopię zapasową planera.'
+    : `Ostatnia kopia: ${state.daysSince} ${plural(state.daysSince, 'dzień', 'dni', 'dni')} temu. Zrobić teraz?`;
+  return h('div', { class: 'backup-reminder', role: 'note' },
+    h('span', { class: 'pace-icon', 'aria-hidden': 'true' }, '💾'),
+    h('span', { class: 'backup-reminder-text' }, text),
+    h('span', { class: 'backup-reminder-actions' },
+      h('button', { type: 'button', class: 'btn btn-primary btn-small', onclick: exportToFile }, 'Zrób kopię'),
+      h('button', { type: 'button', class: 'btn btn-ghost btn-small', onclick: () => data.snoozeBackupReminder(3) }, 'Później'),
+    ),
+  );
 }
 
 /** Lista wpisów jednej sekcji jednego dnia (pojemnik do przeciągania). */

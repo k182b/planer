@@ -136,8 +136,11 @@ function editBasket(basket) {
     defaultRepeatable: false,
   };
 
+  const formId = `form-basket-${b.id || 'nowy'}`;
   openSheet({
     title: isNew ? 'Nowy koszyk' : 'Edytuj koszyk',
+    submitLabel: isNew ? 'Dodaj' : 'Zapisz',
+    formId,
     content: (close) => {
       const emojiInput = h('input', { type: 'text', name: 'emoji', class: 'emoji-input', maxlength: '16', value: b.emoji, placeholder: '🧺', 'aria-label': 'Emoji', autocomplete: 'off' });
       const nameInput = h('input', { type: 'text', name: 'name', required: true, maxlength: '60', value: b.name, autocomplete: 'off' });
@@ -191,6 +194,7 @@ function editBasket(basket) {
       );
 
       return h('form', {
+        id: formId,
         class: 'sheet-body form',
         onsubmit: async (e) => {
           e.preventDefault();
@@ -219,18 +223,14 @@ function editBasket(basket) {
       field('Opis (opcjonalnie)', descInput),
       repeatRow,
       orderRow,
-      h('div', { class: 'sheet-actions' },
-        isNew ? null : h('button', {
-          type: 'button',
-          class: 'btn btn-ghost btn-left',
-          onclick: () => {
-            close();
-            removeBasket(b);
-          },
-        }, 'Usuń koszyk'),
-        h('button', { type: 'button', class: 'btn btn-ghost', onclick: () => close() }, 'Anuluj'),
-        h('button', { type: 'submit', class: 'btn btn-primary' }, isNew ? 'Dodaj' : 'Zapisz'),
-      ),
+      isNew ? null : h('button', {
+        type: 'button',
+        class: 'btn btn-delete',
+        onclick: () => {
+          close();
+          removeBasket(b);
+        },
+      }, 'Usuń koszyk'),
       );
     },
   });

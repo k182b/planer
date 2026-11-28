@@ -97,7 +97,7 @@ function watchViewport(on) {
  * Otwiera arkusz wysuwany od dołu. content: element lub funkcja (close) => element.
  * Zwraca funkcję zamykającą.
  */
-export function openSheet({ title, content, onClose }) {
+export function openSheet({ title, content, onClose, submitLabel, formId }) {
   closeSheet();
   const previousFocus = document.activeElement;
   const titleId = `sheet-title-${Date.now()}`;
@@ -121,9 +121,23 @@ export function openSheet({ title, content, onClose }) {
   };
 
   const body = typeof content === 'function' ? content(close) : content;
+  // Okienka z formularzem: „Anuluj” i „Zapisz” na górze, obok tytułu (jak w systemowych okienkach iPhone'a) —
+  // klawiatura nigdy ich nie zasłania.
+  const head = submitLabel
+    ? h('div', { class: 'sheet-head' },
+      h('div', { class: 'sheet-grip', 'aria-hidden': 'true' }),
+      h('div', { class: 'sheet-head-row' },
+        h('button', { type: 'button', class: 'btn btn-ghost sheet-head-cancel', onclick: () => close() }, 'Anuluj'),
+        h('h2', { class: 'sheet-title', id: titleId }, title),
+        h('button', { type: 'submit', form: formId, class: 'btn btn-primary btn-small sheet-head-submit' }, submitLabel),
+      ),
+    )
+    : [
+      h('div', { class: 'sheet-grip', 'aria-hidden': 'true' }),
+      h('h2', { class: 'sheet-title', id: titleId }, title),
+    ];
   const panel = h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': titleId },
-    h('div', { class: 'sheet-grip', 'aria-hidden': 'true' }),
-    h('h2', { class: 'sheet-title', id: titleId }, title),
+    head,
     body,
   );
   const overlay = h('div', { class: 'sheet-overlay' }, panel);

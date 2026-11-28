@@ -10,8 +10,11 @@ import { weekDays, addDays, todayKey, formatLong, formatRange, fromKey, DAY_SHOR
 export async function editItem(item) {
   const baskets = await data.getBaskets();
 
+  const formId = `form-item-${item.id}`;
   openSheet({
     title: 'Edytuj pozycję',
+    submitLabel: 'Zapisz',
+    formId,
     content: (close) => {
       const titleInput = h('input', { type: 'text', name: 'title', required: true, maxlength: '120', value: item.title, autocomplete: 'off' });
       const noteInput = h('textarea', { name: 'note', rows: '2', maxlength: '300', placeholder: 'np. rano, przed pracą' });
@@ -27,6 +30,7 @@ export async function editItem(item) {
       });
 
       const form = h('form', {
+        id: formId,
         class: 'sheet-body form',
         onsubmit: async (e) => {
           e.preventDefault();
@@ -48,18 +52,14 @@ export async function editItem(item) {
       field('Notatka (opcjonalnie)', noteInput),
       field('Koszyk', basketSelect),
       repeatRow,
-      h('div', { class: 'sheet-actions' },
-        h('button', {
-          type: 'button',
-          class: 'btn btn-ghost btn-left',
-          onclick: () => {
-            close();
-            removeItem(item);
-          },
-        }, 'Usuń'),
-        h('button', { type: 'button', class: 'btn btn-ghost', onclick: () => close() }, 'Anuluj'),
-        h('button', { type: 'submit', class: 'btn btn-primary' }, 'Zapisz'),
-      ),
+      h('button', {
+        type: 'button',
+        class: 'btn btn-delete',
+        onclick: () => {
+          close();
+          removeItem(item);
+        },
+      }, 'Usuń pozycję'),
       );
       return form;
     },

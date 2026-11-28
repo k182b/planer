@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Ikona „Planer z koszykami”: koszyk z pięcioma kulkami w kolorach koszyków.
+       Tło na całą powierzchnię (iOS sam zaokrągla rogi); treść mieści się w bezpiecznym kole 80%. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F9CFB4"/>
+      <stop offset="0.5" stop-color="#D6EEDF"/>
+      <stop offset="1" stop-color="#BCDDF5"/>
+    </linearGradient>
+    <linearGradient id="basket" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="1"/>
+      <stop offset="1" stop-color="#F1F5F8" stop-opacity="1"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+
+  <!-- kulki z tyłu -->
+  <circle cx="170" cy="236" r="56" fill="#4F6D9A"/>
+  <circle cx="256" cy="212" r="56" fill="#8B7BC8"/>
+  <circle cx="342" cy="236" r="56" fill="#C9A227"/>
+  <!-- kulki z przodu -->
+  <circle cx="212" cy="282" r="54" fill="#D9739B"/>
+  <circle cx="300" cy="282" r="54" fill="#2F7F8F"/>
+
+  <!-- koszyk -->
+  <path d="M96 300 H416 a10 10 0 0 1 9.8 12 L398 392 a24 24 0 0 1 -23.4 18.6 H137.4 A24 24 0 0 1 114 392 L86.2 312 A10 10 0 0 1 96 300 Z"
+        fill="url(#basket)" stroke="#FFFFFF" stroke-width="4"/>
+  <!-- splot koszyka -->
+  <path d="M104 336 H408 M114 368 H398" stroke="#C9D6E2" stroke-width="6" stroke-linecap="round"/>
+  <path d="M176 304 L188 404 M256 304 V406 M336 304 L324 404" stroke="#C9D6E2" stroke-width="6" stroke-linecap="round"/>
+</svg>

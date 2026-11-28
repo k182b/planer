@@ -1,0 +1,14 @@
+.DS_Store
+*.swp
+.claude/settings.local.json
+__pycache__/
+
+# Kopie zapasowe z aplikacji — prywatne dane, nigdy do repozytorium
+planer-koszyki-*.json
+
+# Prywatne pliki tylko na tym Macu (nie publikujemy)
+*.prywatny.md
+referencja.png
+
+# Kopia starej historii gita (tylko lokalnie)
+*.bundle

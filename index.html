@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Planer z koszykami</title>
+  <meta name="description" content="Spokojne planowanie tygodnia metodą koszyków.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F6E7DC" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1A2230" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Koszyki">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <!-- Ustawienie motywu przed wczytaniem stylów, żeby ekran nie mrugał. -->
+  <script>
+    try {
+      var t = localStorage.getItem('planer-theme');
+      if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <a class="icon-btn" href="#/koszyki" id="nav-baskets" aria-label="Koszyki"></a>
+      <nav class="segmented" aria-label="Widok planu">
+        <a href="#/dzien" data-route="dzien">Dzień</a>
+        <a href="#/tydzien" data-route="tydzien">Tydzień</a>
+      </nav>
+      <a class="icon-btn" href="#/ustawienia" id="nav-settings" aria-label="Ustawienia"></a>
+    </header>
+    <main id="view" class="view" tabindex="-1"></main>
+  </div>
+  <noscript>Ta aplikacja potrzebuje włączonego JavaScriptu.</noscript>
+  <script src="vendor/sortable.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

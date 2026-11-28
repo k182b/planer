@@ -152,8 +152,8 @@ Model danych (propozycja):
 Reguły:
 1. Pozycja jednorazowa jest widoczna w koszyku tylko wtedy, gdy **nie ma** aktywnego wpisu w planie i nie jest wykonana.
 2. Odhaczenie wpisu pozycji jednorazowej ustawia `completedAt`. Pozycja trafia do „Zrobione” w swoim koszyku. Odznaczenie cofa to.
-3. **Niewykonane pozycje jednorazowe z minionych dni wracają do koszyka**: przy otwarciu aplikacji i przy zmianie dnia usuń nieodhaczone wpisy z dat wcześniejszych niż dziś. Pokaż delikatny komunikat, np. „2 pozycje wróciły do koszyków”. Bez czerwonego koloru i bez wyrzutów.
-4. Pozycje powtarzalne: wpisy w planie są niezależne od siebie. Nieodhaczone wpisy z minionych dni zostają w historii dnia w neutralnym, przygaszonym stylu (bez czerwieni).
+3. **Niewykonane pozycje z minionych dni (jednorazowe i powtarzalne) wracają do koszyka**: przy otwarciu aplikacji i przy zmianie dnia usuń nieodhaczone wpisy z dat wcześniejszych niż dziś. Pokaż delikatny komunikat, np. „2 pozycje wróciły do koszyków”. Bez czerwonego koloru i bez wyrzutów.
+4. Pozycje powtarzalne: wpisy w planie są niezależne od siebie. Nieodhaczone wpisy z minionych dni także znikają z planu (zmiana na prośbę użytkownika); odhaczone zostają w historii dnia.
 5. Usunięcie pozycji z koszyka usuwa też jej przyszłe wpisy w planie (z potwierdzeniem, które o tym informuje).
 6. Wszystkie daty liczone w lokalnej strefie czasowej użytkownika (Europe/Warsaw), nie w UTC.
 
@@ -220,7 +220,7 @@ Pracuj etapami. Po każdym: commit, krótkie podsumowanie dla użytkownika prost
 - [ ] Przeciąganie działa palcem na iPhonie: koszyk → sekcja, sekcja → sekcja, dzień → dzień, plan → koszyk.
 - [ ] Alternatywa bez przeciągania (arkusz „Dodaj do planu”) działa.
 - [ ] Widok dnia i tygodnia z przełącznikiem; tydzień od poniedziałku; polskie nazwy.
-- [ ] Niewykonane jednorazowe pozycje z minionych dni wracają do koszyka, bez czerwieni i wyrzutów.
+- [ ] Niewykonane pozycje z minionych dni (także powtarzalne) wracają do koszyka, bez czerwieni i wyrzutów.
 - [ ] „Zrobione” w każdym koszyku pokazuje historię.
 - [ ] Podpowiedź o minimalizmie pojawia się powyżej limitu i nie blokuje.
 - [ ] Działa offline, instaluje się na ekranie iPhone'a, ma ikonę.

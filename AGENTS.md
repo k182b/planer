@@ -57,8 +57,8 @@ Usuwanie koszyków i pozycji jest **miękkie** (`deletedAt`), żeby historia min
 ## Reguły dat i stanów (bardzo ważne)
 1. Pozycja jednorazowa jest widoczna w koszyku tylko gdy **nie ma** aktywnego wpisu w planie i nie jest wykonana.
 2. Odhaczenie wpisu pozycji jednorazowej ustawia `completedAt` → pozycja trafia do „Zrobione” w swoim koszyku. Odznaczenie cofa to.
-3. Niewykonane pozycje jednorazowe z minionych dni **wracają do koszyka**: przy otwarciu aplikacji i przy zmianie dnia usuwamy nieodhaczone wpisy z dat wcześniejszych niż dziś. Delikatny komunikat, bez czerwieni.
-4. Pozycje powtarzalne: wpisy w planie są niezależne. Nieodhaczone wpisy z minionych dni zostają w historii w neutralnym, przygaszonym stylu.
+3. Niewykonane pozycje z minionych dni — **jednorazowe i powtarzalne** — **wracają do koszyka**: przy otwarciu aplikacji i przy zmianie dnia usuwamy wszystkie nieodhaczone wpisy z dat wcześniejszych niż dziś. Delikatny komunikat, bez czerwieni. Odhaczone wpisy zostają w historii dnia.
+4. Pozycje powtarzalne: wpisy w planie są niezależne (jedna pozycja może być w wielu dniach). Nieodhaczone wpisy z minionych dni też znikają z planu (decyzja użytkownika, zmiana względem pierwotnej specyfikacji).
 5. Usunięcie pozycji usuwa też jej przyszłe (od dziś, nieodhaczone) wpisy w planie — z potwierdzeniem, które o tym mówi.
 6. Wszystkie daty w **lokalnej strefie** użytkownika (Europe/Warsaw), nigdy w UTC. Używaj `js/dates.js`, nie `toISOString()`.
 

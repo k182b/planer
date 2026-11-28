@@ -432,9 +432,9 @@ export async function setEntryDone(entryId, done) {
 // ---------- reguły dat ----------
 
 /**
- * Reguła 3: nieodhaczone wpisy pozycji jednorazowych z minionych dni wracają do koszyka
- * (usuwamy wpis — pozycja znów jest widoczna w koszyku).
- * Reguła 4: wpisy pozycji powtarzalnych zostają w historii dnia.
+ * Reguła 3 i 4: nieodhaczone wpisy z minionych dni wracają do koszyka — zarówno jednorazowe,
+ * jak i powtarzalne (usuwamy wpis z planu; jednorazowa znów jest widoczna w koszyku,
+ * powtarzalna i tak w nim jest). Odhaczone wpisy zostają w historii dnia.
  * Zwraca liczbę pozycji, które wróciły.
  */
 export async function returnPastUndone() {
@@ -444,11 +444,7 @@ export async function returnPastUndone() {
     store.getAll('items'),
   ]);
   const itemMap = new Map(items.map((it) => [it.id, it]));
-  const toReturn = past.filter((e) => {
-    if (e.done) return false;
-    const item = itemMap.get(e.itemId);
-    return !item || !item.repeatable;
-  });
+  const toReturn = past.filter((e) => !e.done);
   if (!toReturn.length) return 0;
   await store.batch(toReturn.map((e) => ({ store: 'plan', delete: e.id })));
   emit();

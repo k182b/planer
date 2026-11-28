@@ -984,7 +984,28 @@ a { color: inherit; }
 }
 .drawer.is-drop-target { box-shadow: 0 0 0 3px var(--focus), 0 12px 40px rgba(30, 45, 60, 0.18); }
 
-.drawer-bar { display: flex; align-items: center; gap: 4px; padding: 8px 6px 8px 8px; }
+.drawer-grip {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 22px;
+  padding: 6px 0 0;
+  border: 0;
+  background: transparent;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+.drawer-grip::before {
+  content: "";
+  width: 38px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--text-soft);
+  opacity: 0.45;
+  transition: opacity 0.2s;
+}
+.drawer-grip:hover::before { opacity: 0.7; }
+.drawer-bar { display: flex; align-items: center; padding: 4px 8px 8px; }
 .drawer-tabs {
   flex: 1;
   min-width: 0;
@@ -995,6 +1016,9 @@ a { color: inherit; }
   -webkit-overflow-scrolling: touch;
 }
 .drawer-tabs::-webkit-scrollbar { display: none; }
+/* Wyśrodkowanie: automatyczne marginesy (gdy ikonek jest więcej, nadal da się przewinąć od początku). */
+.drawer-tab:first-child { margin-left: auto; }
+.drawer-tab:last-child { margin-right: auto; }
 .drawer-tab {
   flex: none;
   width: 50px;
@@ -1180,8 +1204,10 @@ a { color: inherit; }
     display: flex;
     flex-direction: column;
   }
-  .drawer-toggle { display: none; }
-  .drawer-tabs { flex-wrap: wrap; overflow: visible; gap: 4px; }
+  .drawer-grip { display: none; }
+  .drawer-bar { padding-top: 8px; }
+  .drawer-tabs { flex-wrap: wrap; overflow: visible; gap: 4px; justify-content: center; }
+  .drawer-tab:first-child, .drawer-tab:last-child { margin: 0; }
   .drawer-tab { width: 44px; height: 44px; font-size: 22px; border-radius: 14px; }
   .drawer[data-open="false"] .drawer-tab[aria-selected="true"] {
     background: color-mix(in srgb, var(--b) 18%, var(--glass-strong));

@@ -37,17 +37,19 @@ export async function buildDrawer() {
     }, b.emoji)),
   );
 
-  const toggleBtn = h('button', {
+  // Uchwyt na górze szuflady (jak w okienkach iPhone'a): stuknięcie zwija / rozwija.
+  const grip = h('button', {
     type: 'button',
-    class: 'icon-btn drawer-toggle',
+    class: 'drawer-grip',
     'aria-expanded': String(ui.drawerOpen),
     'aria-label': ui.drawerOpen ? 'Zwiń koszyki' : 'Rozwiń koszyki',
+    title: ui.drawerOpen ? 'Zwiń' : 'Rozwiń',
     onclick: () => {
       ui.drawerOpen = !ui.drawerOpen;
       saveUi();
       data.notify();
     },
-  }, icon(ui.drawerOpen ? 'down' : 'up'));
+  });
 
   let body = null;
   if (active) {
@@ -103,7 +105,8 @@ export async function buildDrawer() {
     'data-drop-zone': '',
     'aria-label': 'Koszyki',
   },
-  h('div', { class: 'drawer-bar' }, tabs, toggleBtn),
+  grip,
+  h('div', { class: 'drawer-bar' }, tabs),
   body,
   );
 }

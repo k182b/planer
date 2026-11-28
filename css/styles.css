@@ -22,7 +22,7 @@
   --glass-strong: rgba(255, 255, 255, 0.72);
   --glass-border: rgba(255, 255, 255, 0.78);
   --glass-inner: rgba(255, 255, 255, 0.5);
-  --sheet-bg: rgba(250, 250, 252, 0.94);
+  --sheet-bg: #FAFAFC;
   --overlay: rgba(28, 40, 51, 0.28);
   --topbar-bg: rgba(243, 238, 233, 0.55);
   --drawer-bg: rgba(255, 255, 255, 0.62);
@@ -73,7 +73,7 @@
     --glass-strong: rgba(42, 52, 66, 0.72);
     --glass-border: rgba(255, 255, 255, 0.12);
     --glass-inner: rgba(255, 255, 255, 0.06);
-    --sheet-bg: rgba(28, 34, 44, 0.97);
+    --sheet-bg: #1C222C;
     --overlay: rgba(0, 0, 0, 0.5);
     --topbar-bg: rgba(18, 24, 33, 0.6);
     --drawer-bg: rgba(30, 38, 50, 0.78);
@@ -108,7 +108,7 @@
   --glass-strong: rgba(42, 52, 66, 0.72);
   --glass-border: rgba(255, 255, 255, 0.12);
   --glass-inner: rgba(255, 255, 255, 0.06);
-  --sheet-bg: rgba(28, 34, 44, 0.97);
+  --sheet-bg: #1C222C;
   --overlay: rgba(0, 0, 0, 0.5);
   --topbar-bg: rgba(18, 24, 33, 0.6);
   --drawer-bg: rgba(30, 38, 50, 0.78);
@@ -137,6 +137,7 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   touch-action: manipulation; /* bez przybliżania podwójnym stuknięciem */
+  overscroll-behavior-y: none; /* bez „gumki” na górze i dole strony (iPhone) */
 }
 
 body {
@@ -151,6 +152,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   overflow-x: hidden;
+  overscroll-behavior-y: none;
 }
 
 /* Gradient tła jako warstwa przyklejona do ekranu (działa też na iOS). */
@@ -220,17 +222,17 @@ a { color: inherit; }
   content: "";
   position: absolute;
   z-index: -1;
-  top: 0;
+  top: -120px; /* zapas ponad ekranem — przy odbiciu strony nie widać gołego tła */
   bottom: -14px;
   left: 50%;
   width: 100vw;
   transform: translateX(-50%);
   pointer-events: none;
-  background: linear-gradient(180deg, var(--topbar-bg) 0%, var(--topbar-bg) 55%, transparent 100%);
+  background: linear-gradient(180deg, var(--topbar-bg) 0%, var(--topbar-bg) 75%, transparent 100%);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 75%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 75%, transparent 100%);
 }
 
 .icon-btn {
@@ -515,11 +517,7 @@ a { color: inherit; }
 
 .sheet-overlay {
   position: fixed;
-  /* Okienko dopasowuje się do widocznej części ekranu — także gdy wysunięta jest klawiatura. */
-  top: var(--vv-top, 0px);
-  left: 0;
-  right: 0;
-  height: var(--vv-height, 100%);
+  inset: 0; /* przyciemnienie na cały ekran, także pod klawiaturą */
   z-index: 100;
   display: flex;
   align-items: flex-end;
@@ -533,10 +531,12 @@ a { color: inherit; }
 .sheet {
   width: 100%;
   max-width: 560px;
-  max-height: calc(var(--vv-height, 100dvh) - var(--safe-top) - 24px);
+  /* Gdy wysunięta jest klawiatura (--kb), okienko sięga za nią, a treść mieści się nad nią. */
+  --sheet-bottom: max(var(--kb, 0px), var(--safe-bottom));
+  max-height: calc(var(--vv-height, 100dvh) + var(--kb, 0px) - var(--safe-top) - 24px);
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 8px calc(20px + var(--safe-right)) calc(20px + var(--safe-bottom)) calc(20px + var(--safe-left));
+  padding: 8px calc(20px + var(--safe-right)) calc(20px + var(--sheet-bottom)) calc(20px + var(--safe-left));
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   background: var(--sheet-bg);
   border: 1px solid var(--glass-border);
@@ -570,12 +570,12 @@ a { color: inherit; }
   gap: 8px;
   margin-top: 6px;
 }
-/* Przyciski formularza zawsze widoczne na dole okienka (także nad klawiaturą). */
+/* Przyciski formularza zawsze widoczne na dole okienka (także tuż nad klawiaturą). */
 .sheet-body > .sheet-actions:last-child {
   position: sticky;
-  bottom: calc(-20px - var(--safe-bottom));
-  margin: 6px -20px calc(-20px - var(--safe-bottom));
-  padding: 10px 20px calc(12px + var(--safe-bottom));
+  bottom: -20px;
+  margin: 6px -20px -20px;
+  padding: 10px 20px 12px;
   background: var(--sheet-bg);
   border-top: 1px solid var(--glass-border);
 }

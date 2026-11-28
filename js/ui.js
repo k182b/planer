@@ -72,8 +72,10 @@ function syncViewport() {
   const vv = window.visualViewport;
   if (!vv) return;
   const root = document.documentElement;
-  root.style.setProperty('--vv-top', `${vv.offsetTop}px`);
+  // Wysokość klawiatury = część ekranu zasłonięta od dołu.
+  const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
   root.style.setProperty('--vv-height', `${vv.height}px`);
+  root.style.setProperty('--kb', `${Math.round(kb)}px`);
 }
 
 function watchViewport(on) {
@@ -86,7 +88,7 @@ function watchViewport(on) {
   } else {
     vv.removeEventListener('resize', syncViewport);
     vv.removeEventListener('scroll', syncViewport);
-    document.documentElement.style.removeProperty('--vv-top');
+    document.documentElement.style.removeProperty('--kb');
     document.documentElement.style.removeProperty('--vv-height');
   }
 }

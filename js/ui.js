@@ -66,6 +66,31 @@ export function toggle({ label, checked, name, hint }) {
 
 let openSheetEl = null;
 
+// Śledzenie widocznej części ekranu (visualViewport): gdy na iPhonie wysuwa się klawiatura,
+// okienko przesuwa się nad nią, a przyciski „Zapisz”/„Anuluj” zostają widoczne.
+function syncViewport() {
+  const vv = window.visualViewport;
+  if (!vv) return;
+  const root = document.documentElement;
+  root.style.setProperty('--vv-top', `${vv.offsetTop}px`);
+  root.style.setProperty('--vv-height', `${vv.height}px`);
+}
+
+function watchViewport(on) {
+  const vv = window.visualViewport;
+  if (!vv) return;
+  if (on) {
+    syncViewport();
+    vv.addEventListener('resize', syncViewport);
+    vv.addEventListener('scroll', syncViewport);
+  } else {
+    vv.removeEventListener('resize', syncViewport);
+    vv.removeEventListener('scroll', syncViewport);
+    document.documentElement.style.removeProperty('--vv-top');
+    document.documentElement.style.removeProperty('--vv-height');
+  }
+}
+
 /**
  * Otwiera arkusz wysuwany od dołu. content: element lub funkcja (close) => element.
  * Zwraca funkcję zamykającą.
@@ -84,6 +109,7 @@ export function openSheet({ title, content, onClose }) {
     else setTimeout(done, 220);
     openSheetEl = null;
     document.body.classList.remove('sheet-open');
+    watchViewport(false);
     if (previousFocus && previousFocus.isConnected) previousFocus.focus({ preventScroll: true });
     onClose?.();
   };
@@ -105,6 +131,7 @@ export function openSheet({ title, content, onClose }) {
 
   document.body.append(overlay);
   document.body.classList.add('sheet-open');
+  watchViewport(true);
   document.addEventListener('keydown', onKey);
   openSheetEl = { overlay, close };
   requestAnimationFrame(() => {

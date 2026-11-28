@@ -133,7 +133,11 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  touch-action: manipulation; /* bez przybliżania podwójnym stuknięciem */
+}
 
 body {
   margin: 0;
@@ -511,7 +515,11 @@ a { color: inherit; }
 
 .sheet-overlay {
   position: fixed;
-  inset: 0;
+  /* Okienko dopasowuje się do widocznej części ekranu — także gdy wysunięta jest klawiatura. */
+  top: var(--vv-top, 0px);
+  left: 0;
+  right: 0;
+  height: var(--vv-height, 100%);
   z-index: 100;
   display: flex;
   align-items: flex-end;
@@ -525,7 +533,7 @@ a { color: inherit; }
 .sheet {
   width: 100%;
   max-width: 560px;
-  max-height: calc(100dvh - var(--safe-top) - 24px);
+  max-height: calc(var(--vv-height, 100dvh) - var(--safe-top) - 24px);
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 8px calc(20px + var(--safe-right)) calc(20px + var(--safe-bottom)) calc(20px + var(--safe-left));
@@ -561,6 +569,15 @@ a { color: inherit; }
   justify-content: flex-end;
   gap: 8px;
   margin-top: 6px;
+}
+/* Przyciski formularza zawsze widoczne na dole okienka (także nad klawiaturą). */
+.sheet-body > .sheet-actions:last-child {
+  position: sticky;
+  bottom: calc(-20px - var(--safe-bottom));
+  margin: 6px -20px calc(-20px - var(--safe-bottom));
+  padding: 10px 20px calc(12px + var(--safe-bottom));
+  background: var(--sheet-bg);
+  border-top: 1px solid var(--glass-border);
 }
 
 /* ---------- formularze ---------- */
@@ -1271,7 +1288,7 @@ a { color: inherit; }
 
 .update-banner {
   position: fixed;
-  z-index: 150;
+  z-index: 90; /* pod otwartym okienkiem (100), nad paskiem i szufladą */
   top: calc(70px + var(--safe-top));
   left: 50%;
   transform: translateX(-50%);

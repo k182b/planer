@@ -16,8 +16,18 @@
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <!-- Ustawienie motywu przed wczytaniem stylów, żeby ekran nie mrugał. -->
+  <!-- Ustawienie motywu przed wczytaniem stylów, żeby ekran nie mrugał.
+       Na iPhonie/iPadzie: bez automatycznego przybliżania przy wejściu w pole tekstowe
+       (ręczne powiększanie dwoma palcami nadal działa — iOS na to pozwala). -->
   <script>
+    (function () {
+      var ios = /iP(hone|od|ad)/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (ios) {
+        var vp = document.querySelector('meta[name="viewport"]');
+        if (vp) vp.setAttribute('content', vp.getAttribute('content') + ', maximum-scale=1');
+      }
+    })();
     try {
       var t = localStorage.getItem('planer-theme');
       if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;

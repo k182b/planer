@@ -12,3 +12,6 @@ referencja.png
 
 # Kopia starej historii gita (tylko lokalnie)
 *.bundle
+
+# Uwagi, nagrania i zrzuty ekranu od użytkownika (prywatne)
+_uwagi/
